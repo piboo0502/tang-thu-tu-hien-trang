@@ -1,0 +1,59 @@
+{
+  "start": "1.1",
+  "nodes": {
+    "1.1": {
+      "camera": "gate",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Tuyết phủ kín đại môn Tụ Hiền Trang. Một phong thư không đề tên đã khiến quần hùng tụ họp trong đêm."
+        },
+        {
+          "speaker": "Đoàn Dự",
+          "camera": "courtyard",
+          "text": "Các hạ đến đúng lúc. Trong trang có chuyện kỳ lạ, nhưng chưa ai chịu nói rõ."
+        },
+        {
+          "speaker": "Kiều Phong",
+          "camera": "hall",
+          "text": "Chớ vội kết luận. Ta muốn nghe sự thật trước khi nghe lời buộc tội."
+        },
+        {
+          "speaker": "Khang Mẫn",
+          "text": "Một phong thư mà thôi. Hà tất khiến mọi người nghi kỵ?"
+        },
+        {
+          "speaker": "Toàn Quán Thanh",
+          "text": "Nếu các hạ có nghi vấn, xin cứ tìm chứng cứ."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Tin rằng Kiều Phong đáng được lắng nghe.",
+          "effects": {
+            "hiep_nghia": 1,
+            "trust_kieu_phong": 1
+          },
+          "next": "1.2"
+        },
+        {
+          "text": "Giữ thái độ trung lập, xem xét chứng cứ.",
+          "effects": {
+            "co_tri": 1
+          },
+          "next": "1.2"
+        }
+      ]
+    },
+    "1.2": {
+      "camera": "desk",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Trên thư án còn một phong thư. Trong sảnh, chiếc chén nằm nghiêng. Có lẽ câu trả lời đang ở ngay trước mắt."
+        }
+      ],
+      "type": "investigation"
+    }
+  }
+}
