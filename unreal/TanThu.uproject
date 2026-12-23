@@ -1,0 +1,12 @@
+{
+  "FileVersion": 3,
+  "Category": "Games",
+  "Description": "Tan Thu commercial pre-production scaffold",
+  "Modules": [
+    {
+      "Name": "TanThu",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
