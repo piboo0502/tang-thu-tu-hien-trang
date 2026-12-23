@@ -44,9 +44,9 @@ export async function startGame(world,select,options={}){
  function restart(){started=true;suspended=false;envelopeSeen=false;chosen.clear();lastChoice=null;for(const id of Object.keys(checkpoints))delete checkpoints[id];Object.assign(StoryState,INITIAL);enter(story.start)}
  function readSaved(){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):null}catch{return null}}
  function hasSave(){const data=readSaved();try{return Boolean(data&&data.schema===1&&validateSnap(data.current))}catch{return false}}
- function resumeSaved(){if(started){suspended=false;visible();renderPhase();return true}const data=readSaved();if(!data)return false;try{started=true;suspended=false;loadPack(data);return true}catch{started=false;return false}}
+ function resumeSaved(){if(started){suspended=false;menuOpen=false;visible();renderPhase();return true}const data=readSaved();if(!data)return false;try{started=true;suspended=false;loadPack(data);return true}catch{started=false;return false}}
  function newGame(){if(!started){const data=readSaved();if(data){try{loadPack(data)}catch{}}}restart()}
- function pause(){if(!started)return;if(typing)finish();save();suspended=true;world.setSpeaking?.(false);world.setInvestigation?.(null);panel.hidden=true;resume.hidden=true}
+ function pause(){if(!started)return;if(typing)finish();menuOpen=false;save();suspended=true;world.setSpeaking?.(false);world.setInvestigation?.(null);panel.hidden=true;resume.hidden=true}
  resume.onclick=visible;line.onclick=()=>{if(typing&&!menuOpen&&!suspended)finish()};
  if(!options.defer){if(!resumeSaved())newGame()}
  return {hasSave,continueGame:resumeSaved,newGame,pause,isStarted:()=>started,onViewChange(id){if(started&&!suspended&&['gate','courtyard','hall','desk'].includes(id)){view=id;save()}},next(){if(!started||suspended||menuOpen||phase!=='line'||panel.hidden)return;if(typing)finish();else advance()}};
