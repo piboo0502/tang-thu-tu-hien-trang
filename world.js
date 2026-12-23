@@ -53,6 +53,52 @@ export function createWorld(){
  const moonDisc=new T.Mesh(new T.SphereGeometry(1.25,24,16),new T.MeshBasicMaterial({color:0xd3e0ed,fog:false}));moonDisc.position.set(-12,16,-39);scene.add(moonDisc);
  const rockGeo=new T.IcosahedronGeometry(1,1),rocks=new T.InstancedMesh(rockGeo,stoneMat,56),snowBanks=new T.InstancedMesh(rockGeo,mat(snow),56);
  for(let i=0;i<56;i++){const side=i%2?1:-1,x=side*(2.5+Math.abs(Math.sin(i*91.7))*2.4),z=-2+((i*7.19)%22),w=.18+Math.abs(Math.cos(i*13.1))*.44;dummy.position.set(x,.06,z);dummy.rotation.set(.1,i*1.8,.2);dummy.scale.set(w,w*.48,w*.8);dummy.updateMatrix();rocks.setMatrixAt(i,dummy.matrix);dummy.position.y=.13;dummy.scale.set(w*1.12,w*.36,w*.91);dummy.updateMatrix();snowBanks.setMatrixAt(i,dummy.matrix)}rocks.castShadow=true;rocks.receiveShadow=true;snowBanks.receiveShadow=true;scene.add(rocks,snowBanks);
+ // Original procedural character prototypes, facing the positive Z axis.
+ const characters=new Map(), sphere=new T.SphereGeometry(1,16,12), skin=0xc69b7e,hair=0x201c20;
+ function part(parent,geometry,color,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(geometry,mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+ function ell(parent,color,x,y,z,sx,sy,sz){return part(parent,sphere,color,x,y,z,sx,sy,sz)}
+ function robe(parent,color,points,y){const g=new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),24);return part(parent,g,color,0,y,0)}
+ function person(name,x,y,z,color,trim,height,wide,style){
+ const root=new T.Group();root.position.set(x,y,z);root.scale.set(wide,height,wide);scene.add(root);
+ const body=new T.Group();root.add(body);
+ robe(body,color,[[.31,0],[.34,.08],[.29,.35],[.22,.69],[.19,.91]],.12);
+ robe(body,color,[[.20,0],[.23,.12],[.30,.37],[.23,.48],[.12,.51]],1.02);
+ robe(body,trim,[[.205,0],[.21,.09]],1.01);
+ for(const side of [-1,1]){
+ ell(body,0x24232a,side*.12,.08,.065,.105,.085,.17);
+ const arm=new T.Group();arm.position.set(side*.25,1.42,0);arm.rotation.z=side*.17;body.add(arm);
+ part(arm,new T.CylinderGeometry(.13,.19,.49,16),color,0,-.23,0);
+ part(arm,new T.CylinderGeometry(.18,.18,.065,16),trim,0,-.47,0);
+ ell(arm,skin,0,-.53,.015,.075,.10,.06);
+ const lapel=box(side*.075,1.37,.245,.075,.39,.028,trim,body);lapel.rotation.z=side*.45;
+ }
+ ell(body,skin,0,1.55,0,.075,.10,.075);
+ const head=new T.Group();head.position.set(0,1.71,0);body.add(head);
+ ell(head,skin,0,0,0,.125,.16,.115);
+ ell(head,hair,0,.075,-.025,.132,.112,.123);
+ ell(head,hair,0,-.06,-.087,.125,.17,.055);
+ for(const side of [-1,1]){
+ ell(head,skin,side*.125,-.015,0,.025,.045,.023);
+ ell(head,0x282020,side*.047,.012,.104,.025,.009,.008);
+ const brow=box(side*.048,.04,.107,.052,.012,.012,hair,head);brow.rotation.z=side*.12;
+ }
+ ell(head,skin,0,-.025,.116,.025,.038,.026);
+ ell(head,0x80534c,0,-.075,.104,.037,.008,.008);
+ if(style==='bun'){ell(head,hair,0,.19,-.045,.065,.07,.065);box(0,.19,-.045,.17,.018,.018,trim,head)}
+ if(style==='long'){ell(body,hair,0,1.42,-.15,.13,.31,.055);ell(head,hair,0,.17,-.035,.06,.06,.06)}
+ if(style==='beard'){ell(head,hair,0,-.11,.068,.066,.077,.046)}
+ if(style==='ornament'){ell(head,hair,0,.19,-.035,.09,.085,.075);box(0,.19,0,.24,.02,.02,trim,head);for(const side of [-1,1])ell(head,trim,side*.14,-.07,0,.014,.055,.014)}
+ const c=document.createElement('canvas');c.width=384;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='rgba(15,22,31,.85)';ctx.fillRect(0,8,384,80);ctx.strokeStyle='#b89b65';ctx.strokeRect(2,10,380,76);ctx.fillStyle='#f3dfb8';ctx.font='36px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,192,48);
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const label=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));label.position.set(0,2.08,0);label.scale.set(1.35,.34,1);label.visible=false;root.add(label);
+ characters.set(name,{root,body,head,label,phase:characters.size*1.7});
+ }
+ person('Đoàn Dự',-1.3,.13,2.4,0x627e92,0xd6c8a8,1,.93,'bun');
+ person('Kiều Phong',-1.5,.5,-5.8,0x53463c,0xa48a61,1.08,1.13,'beard');
+ person('Khang Mẫn',.35,.5,-5.65,0x78404c,0xc7a56c,.96,.88,'ornament');
+ person('Toàn Quán Thanh',2.0,.5,-6.0,0x354f47,0xa69c76,1,1,'long');
+ let activeSpeaker='';
+ function setSpeaker(name){activeSpeaker=characters.has(name)?name:'';for(const [key,c] of characters)c.label.visible=key===activeSpeaker}
+ function animateCharacters(now){for(const [key,c] of characters){const active=key===activeSpeaker,t=now*.001+c.phase;c.body.rotation.z=Math.sin(t*1.1)*.009;c.body.scale.y=1+Math.sin(t*1.6)*.004;c.head.rotation.x=active?Math.sin(t*3)*.045:Math.sin(t)*.012;c.head.rotation.y=active?Math.sin(t*1.4)*.06:0}}
  const props=new T.Group();scene.add(props);const letter=box(-6.5,1.06,-2,.55,.035,.36,0xe4d2a3,props);letter.name='clue_mat_thu';
  const envelope=box(-6.1,1.065,-2.3,.4,.04,.28,0xbca67e,props);envelope.name='clue_an_ky';
  const cup=new T.Mesh(new T.CylinderGeometry(.13,.09,.16,8),mat(0xc6c2aa));cup.position.set(.6,1.12,-7);cup.rotation.z=1.1;cup.name='clue_chen_ruou';props.add(cup);
@@ -80,6 +126,6 @@ export function createWorld(){
  function goTo(id){if(!VIEWS[id])return false;currentView=id;desiredP.set(...VIEWS[id].p);resetLook();return true}
  function setQuality(high){renderer.shadowMap.enabled=high;renderer.shadowMap.needsUpdate=true;renderer.setPixelRatio(high?Math.min(devicePixelRatio,1.75):1);geo.setDrawRange(0,high?1400:350);renderer.setSize(innerWidth,innerHeight)}
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
- let last=performance.now(),elapsed=0,frames=0;function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=Math.min(raw,.05),a=1-Math.exp(-3*dt);camera.position.lerp(desiredP,a);target.lerp(desiredT,a);camera.lookAt(target);for(let i=0;i<geo.drawRange.count;i++){arr[i*3]+=.12*dt;arr[i*3+1]-=(.45+(i%7)*.07)*dt;if(arr[i*3+1]<0)arr[i*3+1]=12;if(arr[i*3]>15)arr[i*3]=-15}geo.attributes.position.needsUpdate=true;for(let i=0;i<lanternLights.length;i++)lanternLights[i].intensity=18+Math.sin(now*.003+i*2)*.9+Math.sin(now*.011+i)*.35;renderer.render(scene,camera);elapsed+=raw;frames++;if(elapsed>=1){const el=document.querySelector('#status');if(el)el.textContent=Math.round(frames/elapsed)+' FPS';elapsed=0;frames=0}}requestAnimationFrame(frame);
- return {scene,camera,renderer,props,goTo,setQuality,setObserve};
+ let last=performance.now(),elapsed=0,frames=0;function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=Math.min(raw,.05),a=1-Math.exp(-3*dt);camera.position.lerp(desiredP,a);target.lerp(desiredT,a);camera.lookAt(target);for(let i=0;i<geo.drawRange.count;i++){arr[i*3]+=.12*dt;arr[i*3+1]-=(.45+(i%7)*.07)*dt;if(arr[i*3+1]<0)arr[i*3+1]=12;if(arr[i*3]>15)arr[i*3]=-15}geo.attributes.position.needsUpdate=true;for(let i=0;i<lanternLights.length;i++)lanternLights[i].intensity=18+Math.sin(now*.003+i*2)*.9+Math.sin(now*.011+i)*.35;animateCharacters(now);renderer.render(scene,camera);elapsed+=raw;frames++;if(elapsed>=1){const el=document.querySelector('#status');if(el)el.textContent=Math.round(frames/elapsed)+' FPS';elapsed=0;frames=0}}requestAnimationFrame(frame);
+ return {scene,camera,renderer,props,goTo,setQuality,setObserve,setSpeaker};
 }
