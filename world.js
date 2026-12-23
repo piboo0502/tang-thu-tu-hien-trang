@@ -58,15 +58,16 @@ export function createWorld(){
  function part(parent,geometry,color,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(geometry,mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
  function ell(parent,color,x,y,z,sx,sy,sz){return part(parent,sphere,color,x,y,z,sx,sy,sz)}
  function robe(parent,color,points,y){const g=new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),24);return part(parent,g,color,0,y,0)}
+ const clothCanvas=document.createElement('canvas');clothCanvas.width=clothCanvas.height=128;const cc=clothCanvas.getContext('2d');cc.fillStyle='#ddd6c6';cc.fillRect(0,0,128,128);for(let i=0;i<128;i+=3){cc.fillStyle='rgba(70,60,48,.12)';cc.fillRect(i,0,1,128);cc.fillRect(0,i,128,1)}const cloth=new T.CanvasTexture(clothCanvas);cloth.colorSpace=T.SRGBColorSpace;cloth.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
  function person(name,x,y,z,color,trim,height,wide,style){
  const root=new T.Group();root.position.set(x,y,z);root.scale.set(wide,height,wide);scene.add(root);
- const body=new T.Group();root.add(body);
+ const body=new T.Group();root.add(body);const eyes=[],arms=[];const fabric=mat(color);fabric.map=cloth;fabric.bumpMap=cloth;fabric.bumpScale=.008;fabric.roughness=.96;fabric.needsUpdate=true;
  robe(body,color,[[.31,0],[.34,.08],[.29,.35],[.22,.69],[.19,.91]],.12);
  robe(body,color,[[.20,0],[.23,.12],[.30,.37],[.23,.48],[.12,.51]],1.02);
  robe(body,trim,[[.205,0],[.21,.09]],1.01);
  for(const side of [-1,1]){
  ell(body,0x24232a,side*.12,.08,.065,.105,.085,.17);
- const arm=new T.Group();arm.position.set(side*.25,1.42,0);arm.rotation.z=side*.17;body.add(arm);
+ const arm=new T.Group();arm.position.set(side*.25,1.42,0);arm.rotation.z=side*.17;body.add(arm);arms.push({arm,side});
  part(arm,new T.CylinderGeometry(.13,.19,.49,16),color,0,-.23,0);
  part(arm,new T.CylinderGeometry(.18,.18,.065,16),trim,0,-.47,0);
  ell(arm,skin,0,-.53,.015,.075,.10,.06);
@@ -79,30 +80,38 @@ export function createWorld(){
  ell(head,hair,0,-.06,-.087,.125,.17,.055);
  for(const side of [-1,1]){
  ell(head,skin,side*.125,-.015,0,.025,.045,.023);
- ell(head,0x282020,side*.047,.012,.104,.025,.009,.008);
+ const eye=new T.Group();eye.position.set(side*.047,.012,.104);head.add(eye);ell(eye,0xddd0bd,0,0,0,.023,.010,.009);ell(eye,0x30251f,0,0,.007,.010,.009,.004);eyes.push(eye);
  const brow=box(side*.048,.04,.107,.052,.012,.012,hair,head);brow.rotation.z=side*.12;
  }
  ell(head,skin,0,-.025,.116,.025,.038,.026);
- ell(head,0x80534c,0,-.075,.104,.037,.008,.008);
+ const mouth=ell(head,0x80534c,0,-.075,.104,.037,.008,.008);
  if(style==='bun'){ell(head,hair,0,.19,-.045,.065,.07,.065);box(0,.19,-.045,.17,.018,.018,trim,head)}
  if(style==='long'){ell(body,hair,0,1.42,-.15,.13,.31,.055);ell(head,hair,0,.17,-.035,.06,.06,.06)}
  if(style==='beard'){ell(head,hair,0,-.11,.068,.066,.077,.046)}
  if(style==='ornament'){ell(head,hair,0,.19,-.035,.09,.085,.075);box(0,.19,0,.24,.02,.02,trim,head);for(const side of [-1,1])ell(head,trim,side*.14,-.07,0,.014,.055,.014)}
  const c=document.createElement('canvas');c.width=384;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='rgba(15,22,31,.85)';ctx.fillRect(0,8,384,80);ctx.strokeStyle='#b89b65';ctx.strokeRect(2,10,380,76);ctx.fillStyle='#f3dfb8';ctx.font='36px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(name,192,48);
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;const label=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));label.position.set(0,2.08,0);label.scale.set(1.35,.34,1);label.visible=false;root.add(label);
- characters.set(name,{root,body,head,label,phase:characters.size*1.7});
+ characters.set(name,{root,body,head,label,eyes,arms,mouth,phase:characters.size*1.7});
  }
  person('Đoàn Dự',-1.3,.13,2.4,0x627e92,0xd6c8a8,1,.93,'bun');
  person('Kiều Phong',-1.5,.5,-5.8,0x53463c,0xa48a61,1.08,1.13,'beard');
  person('Khang Mẫn',.35,.5,-5.65,0x78404c,0xc7a56c,.96,.88,'ornament');
  person('Toàn Quán Thanh',2.0,.5,-6.0,0x354f47,0xa69c76,1,1,'long');
- let activeSpeaker='',speakerFocus=false;
+ let activeSpeaker='',speakerFocus=false,speaking=false;
+ function setSpeaking(value){speaking=Boolean(value)}
  function setSpeaker(name){activeSpeaker=characters.has(name)?name:'';for(const [key,c] of characters)c.label.visible=key===activeSpeaker;resetLook()}
  function setSpeakerFocus(value){speakerFocus=Boolean(value);resetLook()}
- function animateCharacters(now){for(const [key,c] of characters){const active=key===activeSpeaker,t=now*.001+c.phase;c.body.rotation.z=Math.sin(t*1.1)*.009;c.body.scale.y=1+Math.sin(t*1.6)*.004;c.head.rotation.x=active?Math.sin(t*3)*.045:Math.sin(t)*.012;c.head.rotation.y=active?Math.sin(t*1.4)*.06:0}}
+ function animateCharacters(now){for(const [key,c] of characters){const active=key===activeSpeaker,t=now*.001+c.phase;c.body.rotation.z=Math.sin(t*1.1)*.009;c.body.scale.y=1+Math.sin(t*1.6)*.004;c.head.rotation.x=active?Math.sin(t*3)*.045:Math.sin(t)*.012;c.head.rotation.y=active?Math.sin(t*1.4)*.06:0;const blink=(t%4.8)<.13;for(const eye of c.eyes)eye.scale.y=blink?.12:1;c.mouth.scale.y=.008*(active&&speaking?1.2+Math.abs(Math.sin(t*14))*1.1:1);for(const {arm,side} of c.arms){arm.rotation.z=side*(.17+(active&&speaking?.035*Math.sin(t*2.8):0));arm.rotation.x=active&&speaking?.035*Math.sin(t*2):0}}}
  const props=new T.Group();scene.add(props);const letter=box(-6.5,1.06,-2,.55,.035,.36,0xe4d2a3,props);letter.name='clue_mat_thu';
  const envelope=box(-6.1,1.065,-2.3,.4,.04,.28,0xbca67e,props);envelope.name='clue_an_ky';
  const cup=new T.Mesh(new T.CylinderGeometry(.13,.09,.16,8),mat(0xc6c2aa));cup.position.set(.6,1.12,-7);cup.rotation.z=1.1;cup.name='clue_chen_ruou';props.add(cup);
+ // Scene-local markers for investigation; alternate keyboard controls are in game.js.
+ const clueViews={clue_mat_thu:'desk',clue_an_ky:'desk',clue_chen_ruou:'hall'};
+ const clueMarkers=new Map(),raycaster=new T.Raycaster(),pointer=new T.Vector2();let clueHandler=null,foundClues=new Set(),clueDown=null;
+ const clueCanvas=document.createElement('canvas');clueCanvas.width=clueCanvas.height=128;const cl=clueCanvas.getContext('2d');const grad=cl.createRadialGradient(64,64,4,64,64,60);grad.addColorStop(0,'rgba(255,222,147,.5)');grad.addColorStop(1,'rgba(255,222,147,0)');cl.fillStyle=grad;cl.fillRect(0,0,128,128);cl.strokeStyle='#f6d38b';cl.lineWidth=5;cl.beginPath();cl.arc(64,64,31,0,Math.PI*2);cl.stroke();cl.fillStyle='#fff0c0';cl.beginPath();cl.arc(64,64,8,0,Math.PI*2);cl.fill();const clueTex=new T.CanvasTexture(clueCanvas);clueTex.colorSpace=T.SRGBColorSpace;
+ for(const obj of props.children){if(!clueViews[obj.name])continue;const marker=new T.Sprite(new T.SpriteMaterial({map:clueTex,transparent:true,depthWrite:false,depthTest:false}));marker.position.copy(obj.position);marker.position.y+=.18;marker.scale.set(.32,.32,1);marker.visible=false;marker.name=obj.name;scene.add(marker);clueMarkers.set(obj.name,marker)}
+ function syncClues(){for(const [id,m] of clueMarkers){m.visible=Boolean(clueHandler)&&!observe&&clueViews[id]===currentView;m.material.opacity=foundClues.has(id)?.4:1}}
+ function setInvestigation(handler,found=[]){clueHandler=typeof handler==='function'?handler:null;foundClues=new Set(found);syncClues()}
  const glow=new T.MeshStandardMaterial({color:0xffbd65,emissive:0xff8c28,emissiveIntensity:1.6,roughness:1});
  const haloCanvas=document.createElement('canvas');haloCanvas.width=haloCanvas.height=128;const hc=haloCanvas.getContext('2d'),hg=hc.createRadialGradient(64,64,2,64,64,64);hg.addColorStop(0,'rgba(255,181,85,.6)');hg.addColorStop(.3,'rgba(255,153,55,.18)');hg.addColorStop(1,'rgba(255,125,20,0)');hc.fillStyle=hg;hc.fillRect(0,0,128,128);const haloTex=new T.CanvasTexture(haloCanvas);haloTex.colorSpace=T.SRGBColorSpace;
  const lanternLights=[];
@@ -119,14 +128,15 @@ export function createWorld(){
  let currentView='gate',observe=false,drag=null,yaw=0,pitch=0;
  const canvas=renderer.domElement;
  function resetLook(){yaw=0;pitch=0;desiredP.set(...VIEWS[currentView].p);desiredT.set(...VIEWS[currentView].t);const c=characters.get(activeSpeaker);if(!speakerFocus||observe||!c)return;const view=activeSpeaker==='Đoàn Dự'?'courtyard':'hall';if(currentView!==view)return;const q=c.root.position;desiredP.set(q.x+.65,q.y+1.95,q.z+2.8);desiredT.set(q.x,q.y+1.25,q.z)}
- function setObserve(enabled){observe=Boolean(enabled);drag=null;resetLook();canvas.style.cursor=observe?'grab':'';canvas.style.touchAction=observe?'none':''}
- canvas.addEventListener('pointerdown',e=>{if(!observe||e.button!==0)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
+ function setObserve(enabled){observe=Boolean(enabled);drag=null;resetLook();canvas.style.cursor=observe?'grab':'';canvas.style.touchAction=observe?'none':'';syncClues()}
+ canvas.addEventListener('pointerdown',e=>{if(clueHandler&&!observe&&e.button===0)clueDown={x:e.clientX,y:e.clientY};if(!observe||e.button!==0)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
  canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;yaw=T.MathUtils.clamp(yaw-(e.clientX-drag.x)*.003,-.65,.65);pitch=T.MathUtils.clamp(pitch+(e.clientY-drag.y)*.003,-.28,.28);drag.x=e.clientX;drag.y=e.clientY;const direction=new T.Vector3(...VIEWS[currentView].t).sub(desiredP);const q=new T.Spherical().setFromVector3(direction);q.theta+=yaw;q.phi=T.MathUtils.clamp(q.phi+pitch,.12,Math.PI-.12);desiredT.copy(desiredP).add(new T.Vector3().setFromSpherical(q))});
  function endDrag(){drag=null;canvas.style.cursor=observe?'grab':''}
- canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);canvas.addEventListener('lostpointercapture',endDrag);
- function goTo(id){if(!VIEWS[id])return false;currentView=id;desiredP.set(...VIEWS[id].p);resetLook();return true}
+ canvas.addEventListener('pointerup',e=>{const start=clueDown;clueDown=null;if(!start||!clueHandler||observe||Math.hypot(e.clientX-start.x,e.clientY-start.y)>6)return;const b=canvas.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);raycaster.setFromCamera(pointer,camera);const candidates=[...clueMarkers.values()].filter(m=>m.visible);const hit=raycaster.intersectObjects(candidates,false)[0];if(hit)clueHandler(hit.object.name)});
+ canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',()=>{clueDown=null;endDrag()});canvas.addEventListener('lostpointercapture',endDrag);
+ function goTo(id){if(!VIEWS[id])return false;currentView=id;desiredP.set(...VIEWS[id].p);resetLook();syncClues();return true}
  function setQuality(high){renderer.shadowMap.enabled=high;renderer.shadowMap.needsUpdate=true;renderer.setPixelRatio(high?Math.min(devicePixelRatio,1.75):1);geo.setDrawRange(0,high?1400:350);renderer.setSize(innerWidth,innerHeight)}
  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
  let last=performance.now(),elapsed=0,frames=0;function frame(now){requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=Math.min(raw,.05),a=1-Math.exp(-3*dt);camera.position.lerp(desiredP,a);target.lerp(desiredT,a);camera.lookAt(target);for(let i=0;i<geo.drawRange.count;i++){arr[i*3]+=.12*dt;arr[i*3+1]-=(.45+(i%7)*.07)*dt;if(arr[i*3+1]<0)arr[i*3+1]=12;if(arr[i*3]>15)arr[i*3]=-15}geo.attributes.position.needsUpdate=true;for(let i=0;i<lanternLights.length;i++)lanternLights[i].intensity=18+Math.sin(now*.003+i*2)*.9+Math.sin(now*.011+i)*.35;animateCharacters(now);if(renderer.shadowMap.enabled&&frames%4===0)renderer.shadowMap.needsUpdate=true;renderer.render(scene,camera);elapsed+=raw;frames++;if(elapsed>=1){const el=document.querySelector('#status');if(el)el.textContent=Math.round(frames/elapsed)+' FPS';elapsed=0;frames=0}}requestAnimationFrame(frame);
- return {scene,camera,renderer,props,goTo,setQuality,setObserve,setSpeaker,setSpeakerFocus};
+ return {scene,camera,renderer,props,goTo,setQuality,setObserve,setSpeaker,setSpeakerFocus,setSpeaking,setInvestigation};
 }
