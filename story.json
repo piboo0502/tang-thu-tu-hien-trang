@@ -43,7 +43,8 @@
           },
           "next": "1.2"
         }
-      ]
+      ],
+      "title": "Đêm tuyết"
     },
     "1.2": {
       "camera": "desk",
@@ -53,7 +54,8 @@
           "text": "Trên thư án còn một phong thư. Trong sảnh, chiếc chén nằm nghiêng. Có lẽ câu trả lời đang ở ngay trước mắt."
         }
       ],
-      "type": "investigation"
+      "type": "investigation",
+      "title": "Điều tra"
     },
     "1.3": {
       "camera": "hall",
@@ -65,9 +67,165 @@
         {
           "speaker": "Dẫn truyện",
           "text": "Mật thư và chiếc chén cho thấy lời hẹn có điều bất thường. Nhưng ai đã để lại những dấu vết ấy?"
+        },
+        {
+          "speaker": "Khang Mẫn",
+          "text": "Một nét mực giống nhau chưa chứng minh được ai đã sửa thư."
+        },
+        {
+          "speaker": "Toàn Quán Thanh",
+          "text": "Vậy các hạ định trình bày thế nào trước quần hùng?"
         }
       ],
-      "type": "checkpoint"
+      "type": "dialogue",
+      "choices": [
+        {
+          "text": "Trình bày chứng cứ và phân biệt giả thuyết với sự thật.",
+          "effects": {
+            "co_tri": 1
+          },
+          "next": "1.4"
+        },
+        {
+          "text": "Đề nghị mọi người lắng nghe lời giải thích của Kiều Phong.",
+          "effects": {
+            "hiep_nghia": 1,
+            "trust_kieu_phong": 1
+          },
+          "next": "1.4"
+        },
+        {
+          "text": "Khẳng định ngay một người là thủ phạm dù chưa đủ chứng cứ.",
+          "next": "bad1"
+        }
+      ],
+      "title": "Đối chất"
+    },
+    "1.4": {
+      "camera": "hall",
+      "lines": [
+        {
+          "speaker": "Đoàn Dự",
+          "text": "Có người đã thay lời hẹn. Chúng ta nên giữ lại bản thư và hỏi thêm nhân chứng."
+        },
+        {
+          "speaker": "Toàn Quán Thanh",
+          "text": "Các hạ có định công khai mọi điều vừa tìm thấy?"
+        }
+      ],
+      "choices": [
+        {
+          "text": "Giữ bản gốc, đối chiếu lời khai trước khi công bố.",
+          "effects": {
+            "co_tri": 1
+          },
+          "next": "1.5"
+        },
+        {
+          "text": "Nhờ Kiều Phong và Đoàn Dự cùng bảo quản chứng cứ.",
+          "effects": {
+            "hiep_nghia": 1,
+            "trust_kieu_phong": 1
+          },
+          "next": "1.5"
+        },
+        {
+          "text": "Giao toàn bộ chứng cứ cho một người mà không ghi nhận hay đối chiếu.",
+          "next": "bad2"
+        }
+      ],
+      "title": "Bảo toàn chứng cứ"
+    },
+    "1.5": {
+      "camera": "courtyard",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Tuyết vẫn rơi. Cuộc hội họp đã lắng xuống, nhưng những câu hỏi về phong thư vẫn còn."
+        },
+        {
+          "speaker": "Kiều Phong",
+          "text": "Đường tiếp theo do các hạ lựa chọn. Chớ để lời đồn thay thế chứng cứ."
+        }
+      ],
+      "choices": [
+        {
+          "text": "Cùng Kiều Phong tìm nhân chứng mới.",
+          "next": "1A"
+        },
+        {
+          "text": "Tiếp tục điều tra độc lập.",
+          "next": "1B"
+        },
+        {
+          "text": "Theo dấu ẩn ký Tàng Phong.",
+          "requires": [
+            "clue_an_ky"
+          ],
+          "next": "1C"
+        }
+      ],
+      "title": "Lựa chọn con đường"
+    },
+    "bad1": {
+      "camera": "hall",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Lời buộc tội thiếu căn cứ làm mất lòng tin của quần hùng. Cuộc điều tra bị đình lại."
+        }
+      ],
+      "type": "ending",
+      "title": "Tử cục I — Lời buộc tội vội vàng",
+      "outcome": "bad1"
+    },
+    "bad2": {
+      "camera": "hall",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Không còn bản đối chiếu đáng tin cậy. Lời khai mâu thuẫn và cuộc điều tra rơi vào bế tắc."
+        }
+      ],
+      "type": "ending",
+      "title": "Tử cục II — Chứng cứ thất lạc",
+      "outcome": "bad2"
+    },
+    "1A": {
+      "camera": "courtyard",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Kiều Phong và Đoàn Dự đồng ý cùng tìm nhân chứng. Một hướng điều tra mới mở ra."
+        }
+      ],
+      "type": "ending",
+      "title": "1A — Đồng hành hiệp nghĩa",
+      "outcome": "1A"
+    },
+    "1B": {
+      "camera": "gate",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Bạn giữ lại bản ghi chứng cứ và lựa chọn kiểm tra các lời khai một cách độc lập."
+        }
+      ],
+      "type": "ending",
+      "title": "1B — Độc hành truy án",
+      "outcome": "1B"
+    },
+    "1C": {
+      "camera": "desk",
+      "lines": [
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Dấu triện bí ẩn mở ra một tuyến điều tra riêng. Bí mật thật sự vẫn còn ở phía trước."
+        }
+      ],
+      "type": "ending",
+      "title": "1C — Bóng dáng Tàng Phong",
+      "outcome": "1C"
     }
   },
   "clues": {
