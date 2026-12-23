@@ -54,6 +54,46 @@
         }
       ],
       "type": "investigation"
+    },
+    "1.3": {
+      "camera": "hall",
+      "lines": [
+        {
+          "speaker": "Kiều Phong",
+          "text": "Các hạ đã tìm được dấu vết mới? Xin cứ trình bày những gì chắc chắn."
+        },
+        {
+          "speaker": "Dẫn truyện",
+          "text": "Mật thư và chiếc chén cho thấy lời hẹn có điều bất thường. Nhưng ai đã để lại những dấu vết ấy?"
+        }
+      ],
+      "type": "checkpoint"
     }
+  },
+  "clues": {
+    "clue_mat_thu": {
+      "name": "Mật thư",
+      "view": "desk",
+      "text": "Một đoạn thư ghi lời hẹn tại Tụ Hiền Trang. Nét mực ở dòng cuối khác hẳn phần còn lại: có khả năng lời hẹn đã bị sửa."
+    },
+    "clue_chen_ruou": {
+      "name": "Chén rượu",
+      "view": "hall",
+      "text": "Chiếc chén sứ nằm nghiêng, cạnh đáy có một mảnh giấy nhỏ với nét mực tương tự dòng cuối mật thư."
+    },
+    "clue_an_ky": {
+      "name": "Phong thư",
+      "view": "desk",
+      "text": "Mặt ngoài phong thư trông bình thường. Mép gấp có vết mực nhạt; cần xem kỹ hơn.",
+      "hidden": "Bên trong mép gấp có dấu triện Tàng Phong. Dấu này không xuất hiện trên mật thư."
+    }
+  },
+  "reflection": {
+    "pair": [
+      "clue_mat_thu",
+      "clue_chen_ruou"
+    ],
+    "success": "Hai dấu vết mực cho thấy lời hẹn có thể đã bị chỉnh sửa. Cần hỏi người liên quan trước khi đưa ra kết luận.",
+    "hidden": "Ẩn ký Tàng Phong mở ra một hướng điều tra riêng, chưa đủ để xác định người đứng sau."
   }
 }
