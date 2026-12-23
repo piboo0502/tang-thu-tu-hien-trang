@@ -1,0 +1,12 @@
+export const StoryState={hiep_nghia:0,co_tri:0,trust_kieu_phong:0,clue_mat_thu:false,clue_chen_ruou:false,clue_an_ky:false,ch1_outcome:null};
+export async function startGame(world,select){
+ const response=await fetch(new URL('./story.json',import.meta.url));if(!response.ok)throw Error('Không tải được kịch bản');const story=await response.json();
+ const panel=document.querySelector('#dialogue'),speaker=document.querySelector('#speaker'),line=document.querySelector('#line'),actions=document.querySelector('#actions'),nodeLabel=document.querySelector('#node');let node,index=0,timer=0,typing=false,full='';
+ function button(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;actions.append(b)}
+ function finish(){clearInterval(timer);typing=false;line.textContent=full;actions.replaceChildren();button('Tiếp tục',advance)}
+ function show(){clearInterval(timer);const entry=node.lines[index];if(entry.camera)select(entry.camera);world.setSpeaker?.(entry.speaker);speaker.textContent=entry.speaker;full=entry.text;line.textContent='';actions.replaceChildren();typing=true;let i=0;button('Hiện toàn bộ',finish);timer=setInterval(()=>{line.textContent=full.slice(0,++i);if(i>=full.length)finish()},24)}
+ function advance(){if(typing){finish();return}if(++index<node.lines.length){show();return}actions.replaceChildren();if(node.choices){for(const choice of node.choices)button(choice.text,()=>{for(const [key,value] of Object.entries(choice.effects||{}))if(typeof StoryState[key]==='number')StoryState[key]+=value;enter(choice.next)})}else{speaker.textContent='Điều tra · Node 1.2';line.textContent='Bạn đã đến khu vực điều tra. Tính năng nhặt manh mối sẽ được mở ở phiên bản tiếp theo.';button('Thu gọn hội thoại',()=>{panel.hidden=true;document.querySelector('#resume').hidden=false});button('Chơi lại chương',restart)}}
+ function enter(id){node=story.nodes[id];if(!node)throw Error('Node không tồn tại: '+id);index=0;nodeLabel.textContent='Node '+id;select(node.camera);panel.hidden=false;document.querySelector('#resume').hidden=true;show()}
+ function restart(){Object.assign(StoryState,{hiep_nghia:0,co_tri:0,trust_kieu_phong:0,clue_mat_thu:false,clue_chen_ruou:false,clue_an_ky:false,ch1_outcome:null});enter(story.start)}
+ document.querySelector('#resume').onclick=()=>{panel.hidden=false;document.querySelector('#resume').hidden=true};line.onclick=()=>{if(typing)finish()};enter(story.start);
+}
